@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-shell">
+    <div class="card auth-card">
+        <p class="eyebrow">Secure access</p>
+        <h1>{{ role_hint|default("Owner / Employee")|title }} Login</h1>
+        <form method="post" class="auth-form">
+            <input type="hidden" name="next" value="{{ next_url }}">
+            <label>Username
+                <input name="username" placeholder="owner" required>
+            </label>
+            <label>Password
+                <input type="password" name="password" placeholder="••••••••" required>
+            </label>
+            <div class="auth-actions">
+                <button type="submit">Sign in</button>
+                <a class="btn ghost" href="{{ url_for('home') }}">Back to site</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

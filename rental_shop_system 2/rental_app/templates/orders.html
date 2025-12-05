@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h1>Online Orders</h1>
+    </div>
+    <a class="btn" href="{{ url_for('online_order') }}">Open customer form</a>
+</div>
+
+<form method="get" class="card filter-bar" style="margin-top:1rem;">
+    <label>Status
+        <select name="status">
+            <option value="">All</option>
+            {% for status in ['pending','confirmed','rejected'] %}
+                <option value="{{ status }}" {% if status_filter == status %}selected{% endif %}>{{ status.title() }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Customer / Phone
+        <input name="q" value="{{ search or '' }}" placeholder="Search name or phone">
+    </label>
+    <label>From
+        <input type="date" name="from" value="{{ from_date }}">
+    </label>
+    <label>To
+        <input type="date" name="to" value="{{ to_date }}">
+    </label>
+    <div class="filter-actions">
+        <button type="submit" class="btn small">Apply</button>
+        <a class="btn ghost small" href="{{ url_for('orders_list') }}">Reset</a>
+    </div>
+</form>
+
+<div class="card" style="margin-top: 1rem;">
+    <table>
+        <thead>
+        <tr>
+            <th>Customer</th>
+            <th>Received</th>
+            <th>Event / Rental window</th>
+            <th>Requested items</th>
+            <th>Status</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for order in orders %}
+            <tr>
+                <td>
+                    <strong>{{ order.customer_name }}</strong><br>
+                    <small>{{ order.phone }}</small>
+                </td>
+                <td>
+                    {{ order.created_at.date() }}
+                </td>
+                <td>
+                    Event: {{ order.event_date }}<br>
+                    <small>Items needed {{ order.rental_start_date or '—' }} → {{ order.rental_end_date or '—' }}</small>
+                </td>
+                <td>
+                    <ul style="padding-left:1rem;">
+                    {% for item in order.requested_items_list() %}
+                        {% set rate = item.unit_price_per_day if item.unit_price_per_day is defined else item.get('unit_price_per_day') %}
+                        <li>{{ item.name }} × {{ item.quantity }} <small class="muted">(₹{{ rate or 'N/A' }}/day)</small></li>
+                    {% endfor %}
+                    </ul>
+                </td>
+                <td>
+                    <form method="post" action="{{ url_for('update_order_status', order_id=order.id) }}">
+                        <select name="status">
+                        {% for status in order.STATUS_CHOICES %}
+                            <option value="{{ status }}" {% if status == order.status %}selected{% endif %}>{{ status.title() }}</option>
+                        {% endfor %}
+                        </select>
+                        <button type="submit">Update</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="5">No online orders yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

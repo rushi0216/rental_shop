@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero simple-hero">
+    <div class="bg-slider" id="bgSlider">
+        {% set slides = [
+            'images/highlight_tent.jpg',
+            'images/highlight_chairs.jpg',
+            'images/highlight_cocktail.jpg',
+            'images/gallery/asset_08.jpg'
+        ] %}
+        {% for path in slides %}
+            <div class="bg-slide {% if loop.first %}active{% endif %}" style="background-image:url('{{ url_for('static', filename=path) }}');"></div>
+        {% endfor %}
+        <div class="bg-dots" id="bgDots">
+            {% for path in slides %}
+                <button type="button" class="{% if loop.first %}active{% endif %}" aria-label="Slide {{ loop.index }}"></button>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="hero-content">
+        <div class="hero-copy">
+            <h1 class="hero-title">Welcome to Tent House Rentals</h1>
+            <p class="lede emphasis">Send an online order request so we can lock in your dates.</p>
+            <div class="cta-row">
+                <a class="btn" href="{{ url_for('online_order') }}">Request items online</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const slides = Array.from(document.querySelectorAll("#bgSlider .bg-slide"));
+    const dots = Array.from(document.querySelectorAll("#bgDots button"));
+    if (!slides.length) return;
+    let idx = 0;
+    const show = (i) => {
+        slides.forEach((slide, n) => slide.classList.toggle("active", n === i));
+        dots.forEach((dot, n) => dot.classList.toggle("active", n === i));
+        idx = i;
+    };
+    dots.forEach((dot, n) => dot.addEventListener("click", () => show(n)));
+    setInterval(() => show((idx + 1) % slides.length), 5000);
+});
+</script>
+
+{% endblock %}

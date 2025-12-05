@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-header">
+    <div>
+        <h1>Rentals</h1>
+        <p class="muted">Active rentals: {{ active_count }}</p>
+    </div>
+    <div style="display:flex;gap:0.5rem; align-items:center; flex-wrap:wrap;">
+        <a class="btn" href="{{ url_for('new_rental') }}">Record new rental</a>
+        <a class="btn ghost" href="{{ url_for('export_rentals', **{'status': status_filter, 'q': search, 'from': from_date, 'to': to_date}) }}">Export CSV</a>
+    </div>
+</div>
+
+<form method="get" class="card filter-bar" style="margin-top:1rem;">
+    <label>Status
+        <select name="status">
+            <option value="">All</option>
+            {% for status in ['booked','out','returned','cancelled'] %}
+                <option value="{{ status }}" {% if status_filter == status %}selected{% endif %}>{{ status.title() }}</option>
+            {% endfor %}
+        </select>
+    </label>
+    <label>Customer / Phone
+        <input name="q" value="{{ search or '' }}" placeholder="Search name or phone">
+    </label>
+    <label>From
+        <input type="date" name="from" value="{{ from_date }}">
+    </label>
+    <label>To
+        <input type="date" name="to" value="{{ to_date }}">
+    </label>
+    <div class="filter-actions">
+        <button type="submit" class="btn small">Apply</button>
+        <a class="btn ghost small" href="{{ url_for('rentals_list') }}">Reset</a>
+    </div>
+</form>
+
+<div class="card" style="margin-top: 1rem;">
+    <table>
+        <thead>
+        <tr>
+            <th>Customer</th>
+            <th>Dates</th>
+            <th>Channel</th>
+            <th>Items</th>
+            <th>Total (₹)</th>
+            <th>Status</th>
+            <th>Bill</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for rental in rentals %}
+            <tr>
+                <td>
+                    <strong>{{ rental.customer.full_name }}</strong><br>
+                    <small>{{ rental.customer.phone }}</small>
+                </td>
+                <td>
+                    {{ rental.start_date }} → {{ rental.end_date }}<br>
+                    <small class="muted">Booked: {{ rental.created_at.date() }}</small>
+                </td>
+                <td>{{ rental.channel|title }}</td>
+                <td>
+                    <ul style="padding-left:1rem; margin:0;">
+                    {% for item in rental.items %}
+                        <li>{{ item.item.name }} × {{ item.quantity }}</li>
+                    {% endfor %}
+                    </ul>
+                </td>
+                <td>
+                    ₹{{ '%.2f'|format(rental.total_amount) }}
+                </td>
+                <td>
+                    <form method="post" action="{{ url_for('update_rental_status', rental_id=rental.id) }}">
+                        <select name="status">
+                        {% for status in rental.STATUS_CHOICES %}
+                            <option value="{{ status }}" {% if status == rental.status %}selected{% endif %}>{{ status.title() }}</option>
+                        {% endfor %}
+                        </select>
+                        <button type="submit">Update</button>
+                    </form>
+                </td>
+                <td>
+                    <a class="btn ghost" href="{{ url_for('rental_bill', rental_id=rental.id) }}" target="_blank">View bill</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7">No rentals have been recorded yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

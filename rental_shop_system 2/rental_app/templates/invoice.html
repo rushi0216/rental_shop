@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="section-header">
+    <div style="width:100%; text-align:center;">
+        <h1 class="invoice-title">Tent House Rental</h1>
+        <p>{{ invoice.title }}</p>
+        <p class="muted">{{ invoice.subtitle }}</p>
+    </div>
+    <div class="invoice-actions">
+        <span class="pill">Status: {{ invoice.status }}</span>
+        {% if invoice.is_estimate %}
+            <span class="pill">Estimate</span>
+        {% endif %}
+        <button type="button" onclick="window.print()">Print / Save PDF</button>
+    </div>
+</div>
+
+<div class="card invoice-card">
+    <div class="invoice-meta">
+        <div>
+            <strong>Customer</strong>
+            <p>{{ invoice.customer.name }}</p>
+            {% if invoice.customer.phone %}<p class="muted">{{ invoice.customer.phone }}</p>{% endif %}
+            {% if invoice.customer.email %}<p class="muted">{{ invoice.customer.email }}</p>{% endif %}
+            {% if invoice.customer.address %}<p class="muted">{{ invoice.customer.address }}</p>{% endif %}
+        </div>
+        <div>
+            <strong>Dates</strong>
+            {% if invoice.dates.event %}<p>Event: {{ invoice.dates.event }}</p>{% endif %}
+            {% if invoice.dates.start %}<p>Start: {{ invoice.dates.start }}</p>{% endif %}
+            {% if invoice.dates.end %}<p>End: {{ invoice.dates.end }}</p>{% endif %}
+            {% if invoice.dates.created %}<p class="muted">Created: {{ invoice.dates.created }}</p>{% endif %}
+        </div>
+    </div>
+
+    <div class="selected-table-wrapper">
+        <table class="invoice-table">
+            <thead>
+            <tr>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Days</th>
+                <th>Rate / day</th>
+                <th>Total</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for line in invoice.lines %}
+                <tr>
+                    <td>{{ line.name }}</td>
+                    <td>{{ line.qty }}</td>
+                    <td>{{ line.days }}</td>
+                    <td>₹{{ '%.2f'|format(line.rate) }}</td>
+                    <td>₹{{ '%.2f'|format(line.total) }}</td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5" class="muted">No line items found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="invoice-summary">
+        <div class="notes">
+            <strong>Notes</strong>
+            <p>{{ invoice.notes or "No special notes." }}</p>
+        </div>
+        <div class="totals">
+            <div class="total-row">
+                <span>Subtotal</span>
+                <strong>₹{{ '%.2f'|format(invoice.summary.subtotal) }}</strong>
+            </div>
+            <div class="total-row">
+                <span>Deposit received</span>
+                <strong>₹{{ '%.2f'|format(invoice.summary.deposit) }}</strong>
+            </div>
+            <div class="total-row due">
+                <span>Balance due</span>
+                <strong>₹{{ '%.2f'|format(invoice.summary.due) }}</strong>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
